@@ -1,0 +1,296 @@
+/* Region Map Styles */
+
+.region-map {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: var(--bg-primary);
+  background-image: 
+    radial-gradient(ellipse at center, rgba(6, 182, 212, 0.03) 0%, transparent 70%),
+    radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.02) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(239, 68, 68, 0.02) 0%, transparent 50%);
+}
+
+.map-svg {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.map-svg:active {
+  cursor: grabbing;
+}
+
+/* Connections */
+.connection {
+  stroke: var(--connection-internal);
+  stroke-width: 1;
+  transition: stroke 0.2s;
+}
+
+.connection.constellation {
+  stroke: var(--connection-constellation);
+  stroke-width: 1;
+}
+
+.connection.regional {
+  stroke: var(--connection-regional);
+  stroke-width: 2;
+}
+
+/* System nodes */
+.system-node {
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.system-node:hover {
+  transform: scale(1.1);
+}
+
+.system-circle {
+  transition: r 0.2s, filter 0.2s;
+}
+
+.system-label {
+  fill: var(--text-primary);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 500;
+  pointer-events: none;
+  text-shadow: 0 0 4px var(--bg-primary), 0 0 8px var(--bg-primary);
+}
+
+.system-sec {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  pointer-events: none;
+}
+
+.system-node.selected .system-circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+/* Tooltip */
+.system-tooltip {
+  position: absolute;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 0.75rem;
+  pointer-events: none;
+  z-index: 1000;
+  min-width: 180px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.tooltip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.tooltip-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.tooltip-sec {
+  font-family: 'Share Tech Mono', monospace;
+  font-weight: 600;
+}
+
+.tooltip-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.tooltip-poco {
+  font-size: 0.8rem;
+  color: var(--poco-marker);
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Map controls */
+.map-controls {
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.map-controls button {
+  width: 36px;
+  height: 36px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-controls button:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Region info overlay */
+.region-info {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  display: flex;
+  gap: 1.5rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 1rem 1.5rem;
+}
+
+.info-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-value {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Corporation Filter Sidebar */
+.corp-filter {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 280px;
+  max-height: calc(100vh - 200px);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.corp-filter-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.corp-filter-header h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.clear-filter-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.clear-filter-btn:hover {
+  background: var(--bg-tertiary);
+  border-color: #9d7bd8;
+  color: #9d7bd8;
+}
+
+.corp-list {
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.corp-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.25rem;
+  background: var(--bg-tertiary);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.corp-item:hover {
+  border-color: var(--border-color);
+  transform: translateX(-2px);
+}
+
+.corp-item.selected {
+  background: rgba(157, 123, 216, 0.15);
+  border-color: #9d7bd8;
+  box-shadow: 0 0 10px rgba(157, 123, 216, 0.2);
+}
+
+.corp-name {
+  flex: 1;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 0.75rem;
+}
+
+.corp-item.selected .corp-name {
+  color: #b399e8;
+}
+
+.corp-count {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--poco-marker);
+  background: var(--poco-glow);
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  min-width: 2rem;
+  text-align: center;
+}
+
+.corp-item.selected .corp-count {
+  background: rgba(157, 123, 216, 0.2);
+  color: #9d7bd8;
+}
+

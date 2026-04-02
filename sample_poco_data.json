@@ -1,0 +1,50 @@
+{
+  "30000142": [
+    {
+      "planet_name": "Jita IV - Moon 4",
+      "owner": "Caldari Navy",
+      "tax_rate": 0.10,
+      "standing_required": 0
+    },
+    {
+      "planet_name": "Jita V",
+      "owner": "State War Academy",
+      "tax_rate": 0.15,
+      "standing_required": 0
+    }
+  ],
+  "30000144": [
+    {
+      "planet_name": "Perimeter I",
+      "owner": "Example Corp",
+      "tax_rate": 0.05,
+      "alliance": "Example Alliance"
+    },
+    {
+      "planet_name": "Perimeter III",
+      "owner": "Another Corp",
+      "tax_rate": 0.08
+    }
+  ],
+  "30002187": [
+    {
+      "planet_name": "Amarr VIII",
+      "owner": "Imperial Navy",
+      "tax_rate": 0.10
+    }
+  ],
+  "30002510": [
+    {
+      "planet_name": "Dodixie IX - Moon 20",
+      "owner": "Federation Navy",
+      "tax_rate": 0.12
+    }
+  ],
+  "30002053": [
+    {
+      "planet_name": "Hek VIII - Moon 12",
+      "owner": "Republic Fleet",
+      "tax_rate": 0.10
+    }
+  ]
+}

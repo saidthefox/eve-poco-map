@@ -1,0 +1,19 @@
+{
+  "name": "eve-poco-map",
+  "version": "1.0.0",
+  "description": "EVE Online POCO Map - Dotlan-style flat map with customs office data",
+  "scripts": {
+    "install:all": "npm install && cd client && npm install",
+    "server": "node server/index.js",
+    "client": "cd client && npm start",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "fetch-data": "node server/fetchUniverseData.js",
+    "start": "npm run server"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "concurrently": "^8.2.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}

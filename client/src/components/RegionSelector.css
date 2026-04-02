@@ -1,0 +1,211 @@
+/* Region Selector Styles */
+
+.region-selector {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 2rem;
+}
+
+.region-selector-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.region-selector-header h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.region-selector-header p {
+  color: var(--text-secondary);
+}
+
+.faction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.faction-group {
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+}
+
+.faction-group h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.region-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.region-card {
+  background: var(--bg-tertiary);
+  border-radius: 6px;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.region-card:hover {
+  border-color: var(--accent);
+  transform: translateX(4px);
+  box-shadow: -4px 0 0 var(--accent);
+}
+
+.region-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.region-card .region-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.poco-badge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  background: var(--poco-glow);
+  color: var(--poco-marker);
+  border-radius: 4px;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.region-card-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.region-card-stats .total {
+  color: var(--text-secondary);
+}
+
+.sec-breakdown {
+  display: flex;
+  gap: 0.5rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+}
+
+.sec-breakdown span {
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+}
+
+.sec-breakdown .high {
+  background: var(--high-sec-glow);
+  color: var(--high-sec);
+}
+
+.sec-breakdown .low {
+  background: var(--low-sec-glow);
+  color: var(--low-sec);
+}
+
+.sec-breakdown .null {
+  background: var(--null-sec-glow);
+  color: var(--null-sec);
+}
+
+.region-bar {
+  height: 4px;
+  background: var(--bg-primary);
+  border-radius: 2px;
+  display: flex;
+  overflow: hidden;
+}
+
+.bar-segment {
+  height: 100%;
+  transition: width 0.3s;
+}
+
+.bar-segment.high {
+  background: var(--high-sec);
+}
+
+.bar-segment.low {
+  background: var(--low-sec);
+}
+
+.bar-segment.null {
+  background: var(--null-sec);
+}
+
+/* Top POCO Owners Styles */
+
+.owners-group {
+  /* Ensure it takes full width if needed */
+}
+
+.owner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.owner-card {
+  background: var(--bg-tertiary);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.owner-card:hover {
+  border-color: #9d7bd8;
+  transform: translateX(2px);
+}
+
+.owner-rank {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  min-width: 2rem;
+}
+
+.owner-name {
+  flex: 1;
+  font-weight: 500;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.owner-count {
+  font-family: 'Share Tech Mono', monospace;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--poco-marker);
+  background: var(--poco-glow);
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  min-width: 2.5rem;
+  text-align: center;
+}
+
