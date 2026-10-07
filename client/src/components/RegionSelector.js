@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import './RegionSelector.css';
 
-function RegionSelector({ regions, systems, pocoData, onSelectRegion }) {
+function RegionSelector({ regions, systems, pocoData, diffData, diffMode, onSelectRegion }) {
   // Calculate stats for each region
   const regionStats = useMemo(() => {
     const stats = {};
@@ -19,18 +19,27 @@ function RegionSelector({ regions, systems, pocoData, onSelectRegion }) {
           pocoCount += pocoData[system.id].length;
         }
       });
+
+      // Count diff systems in this region
+      let diffCount = 0;
+      if (diffData) {
+        regionSystems.forEach(system => {
+          if (diffData[system.id]) diffCount++;
+        });
+      }
       
       stats[region.id] = {
         total: regionSystems.length,
         highSec,
         lowSec,
         nullSec,
-        pocoCount
+        pocoCount,
+        diffCount,
       };
     });
     
     return stats;
-  }, [regions, systems, pocoData]);
+  }, [regions, systems, pocoData, diffData]);
 
   // Calculate top POCO owners
   const topOwners = useMemo(() => {
@@ -95,7 +104,10 @@ function RegionSelector({ regions, systems, pocoData, onSelectRegion }) {
                   >
                     <div className="region-card-header">
                       <span className="region-name">{region.name}</span>
-                      {stats.pocoCount > 0 && (
+                      {diffMode && stats.diffCount > 0 && (
+                        <span className="poco-badge diff-region-badge">{stats.diffCount} changed</span>
+                      )}
+                      {!diffMode && stats.pocoCount > 0 && (
                         <span className="poco-badge">{stats.pocoCount} POCOs</span>
                       )}
                     </div>

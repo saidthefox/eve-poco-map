@@ -8,6 +8,8 @@ import './App.css';
 function App() {
   const [universeData, setUniverseData] = useState(null);
   const [pocoData, setPocoData] = useState({});
+  const [diffData, setDiffData] = useState({});
+  const [diffMode, setDiffMode] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState(null);
   const [selectedSystem, setSelectedSystem] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -24,11 +26,18 @@ function App() {
         const data = await response.json();
         setUniverseData(data);
         
-        // Also fetch POCO data if available
+        // Fetch current POCO data
         const pocoResponse = await fetch('/api/poco');
         if (pocoResponse.ok) {
           const poco = await pocoResponse.json();
           setPocoData(poco);
+        }
+
+        // Fetch diff data (snapshot vs current)
+        const diffResponse = await fetch('/api/poco/diff');
+        if (diffResponse.ok) {
+          const diff = await diffResponse.json();
+          setDiffData(diff);
         }
       } catch (err) {
         setError(err.message);
@@ -97,6 +106,16 @@ function App() {
         </div>
         <div className="header-right">
           <PocoUploader onUpload={handlePocoUpload} pocoCount={Object.keys(pocoData).length} />
+          {Object.keys(diffData).length > 0 && (
+            <button
+              className={`diff-toggle-btn ${diffMode ? 'active' : ''}`}
+              onClick={() => setDiffMode(d => !d)}
+              title="Toggle diff view: compare snapshot vs current"
+            >
+              {diffMode ? '🔀 Diff ON' : '🔀 Diff'}
+              {!diffMode && <span className="diff-badge">{Object.keys(diffData).length}</span>}
+            </button>
+          )}
           {view === 'region' && (
             <button className="back-btn" onClick={handleBackToRegions}>
               ← All Regions
@@ -111,6 +130,8 @@ function App() {
             regions={universeData?.regions || []}
             systems={universeData?.systems || {}}
             pocoData={pocoData}
+            diffData={diffData}
+            diffMode={diffMode}
             onSelectRegion={handleRegionSelect}
           />
         ) : (
@@ -119,6 +140,8 @@ function App() {
             systems={universeData?.systems || {}}
             connections={universeData?.connections || []}
             pocoData={pocoData}
+            diffData={diffData}
+            diffMode={diffMode}
             selectedSystem={selectedSystem}
             onSelectSystem={handleSystemSelect}
           />
@@ -128,6 +151,8 @@ function App() {
           <SystemPanel
             system={selectedSystem}
             pocoData={pocoData[selectedSystem.id]}
+            diffData={diffData[selectedSystem.id]}
+            diffMode={diffMode}
             onClose={() => setSelectedSystem(null)}
           />
         )}
@@ -140,10 +165,20 @@ function App() {
           <span>{Object.keys(pocoData).length} POCOs Loaded</span>
         </div>
         <div className="legend">
-          <span className="legend-item high">High-sec</span>
-          <span className="legend-item low">Low-sec</span>
-          <span className="legend-item null">Null-sec</span>
-          <span className="legend-item poco">Has POCO Data</span>
+          {diffMode ? (
+            <>
+              <span className="legend-item diff-added">New POCO</span>
+              <span className="legend-item diff-removed">Lost POCO</span>
+              <span className="legend-item diff-changed">Owner changed</span>
+            </>
+          ) : (
+            <>
+              <span className="legend-item high">High-sec</span>
+              <span className="legend-item low">Low-sec</span>
+              <span className="legend-item null">Null-sec</span>
+              <span className="legend-item poco">Has POCO Data</span>
+            </>
+          )}
         </div>
       </footer>
     </div>

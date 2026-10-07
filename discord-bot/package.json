@@ -1,0 +1,15 @@
+{
+  "name": "eve-discord-bot",
+  "version": "1.0.0",
+  "description": "EVE Online corp Discord bot — timers, structure alerts, fuel notifications",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "deploy": "node deploy-commands.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.14.1",
+    "axios": "^1.6.0",
+    "dotenv": "^16.4.5"
+  }
+}

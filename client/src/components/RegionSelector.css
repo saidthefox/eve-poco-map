@@ -89,6 +89,11 @@
   font-family: 'Share Tech Mono', monospace;
 }
 
+.diff-region-badge {
+  background: var(--diff-changed-glow, rgba(245, 158, 11, 0.3));
+  color: var(--diff-changed);
+}
+
 .region-card-stats {
   display: flex;
   justify-content: space-between;

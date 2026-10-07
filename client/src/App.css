@@ -25,6 +25,13 @@
   --connection-internal: rgba(255, 255, 255, 0.1);
   --connection-constellation: rgba(255, 255, 255, 0.2);
   --connection-regional: rgba(6, 182, 212, 0.5);
+
+  --diff-added: #22c55e;
+  --diff-added-glow: rgba(34, 197, 94, 0.3);
+  --diff-removed: #ef4444;
+  --diff-removed-glow: rgba(239, 68, 68, 0.3);
+  --diff-changed: #f59e0b;
+  --diff-changed-glow: rgba(245, 158, 11, 0.3);
 }
 
 /* Loading Screen */
@@ -186,6 +193,64 @@
 .back-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.diff-toggle-btn {
+  position: relative;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.diff-toggle-btn:hover {
+  border-color: var(--diff-changed);
+  color: var(--diff-changed);
+}
+
+.diff-toggle-btn.active {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: var(--diff-changed);
+  color: var(--diff-changed);
+  box-shadow: 0 0 10px var(--diff-changed-glow);
+}
+
+.diff-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: var(--diff-changed);
+  color: var(--bg-primary);
+  border-radius: 9px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.legend-item.diff-added::before {
+  background: var(--diff-added);
+  box-shadow: 0 0 8px var(--diff-added-glow);
+}
+
+.legend-item.diff-removed::before {
+  background: var(--diff-removed);
+  box-shadow: 0 0 8px var(--diff-removed-glow);
+}
+
+.legend-item.diff-changed::before {
+  background: var(--diff-changed);
+  box-shadow: 0 0 8px var(--diff-changed-glow);
 }
 
 /* Main Content */

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useMemo, useState, useCallback } from 'react'
 import * as d3 from 'd3';
 import './RegionMap.css';
 
-function RegionMap({ region, systems, connections, pocoData, selectedSystem, onSelectSystem }) {
+function RegionMap({ region, systems, connections, pocoData, diffData, diffMode, selectedSystem, onSelectSystem }) {
   const svgRef = useRef(null);
   const containerRef = useRef(null);
   const [transform, setTransform] = useState({ x: 0, y: 0, k: 1 });
@@ -66,6 +66,43 @@ function RegionMap({ region, systems, connections, pocoData, selectedSystem, onS
         systems: Array.from(data.systems)
       }))
       .sort((a, b) => b.count - a.count);
+  }, [regionData.systems, pocoData]);
+
+  // Compute oldest/newest scanned systems from POCO last_seen timestamps
+  const scanRecency = useMemo(() => {
+    const now = Date.now();
+    let oldest = null; // longest ago
+    let newest = null; // most recently
+
+    for (const sys of regionData.systems) {
+      const pocos = pocoData[sys.id];
+      if (!Array.isArray(pocos) || pocos.length === 0) continue;
+
+      // Find the most recent last_seen for this system
+      let maxTs = null;
+      for (const poco of pocos) {
+        if (!poco.last_seen) continue;
+        const ts = new Date(poco.last_seen).getTime();
+        if (!isNaN(ts) && (maxTs === null || ts > maxTs)) maxTs = ts;
+      }
+      if (maxTs === null) continue;
+
+      const ageMs = now - maxTs;
+      if (oldest === null || ageMs > oldest.ageMs) oldest = { sys, ageMs };
+      if (newest === null || ageMs < newest.ageMs) newest = { sys, ageMs };
+    }
+
+    const fmt = (ms) => {
+      const h = ms / 3600000;
+      if (h < 1)   return `${Math.round(h * 60)}m ago`;
+      if (h < 48)  return `${Math.round(h)}h ago`;
+      return `${Math.round(h / 24)}d ago`;
+    };
+
+    return {
+      oldest: oldest ? { name: oldest.sys.name, label: fmt(oldest.ageMs) } : null,
+      newest: newest ? { name: newest.sys.name, label: fmt(newest.ageMs) } : null,
+    };
   }, [regionData.systems, pocoData]);
 
   // Calculate layout positions using force simulation
@@ -256,9 +293,28 @@ function RegionMap({ region, systems, connections, pocoData, selectedSystem, onS
               const isHovered = hoveredSystem?.id === sys.id;
               const secColor = getSecColor(sys.security_status);
               
-              // Determine ring color
-              const ringColor = hasSelectedCorpPoco ? '#9d7bd8' : 'var(--poco-marker)';
-              const showRing = selectedCorp ? hasSelectedCorpPoco : hasPoco;
+              // Diff mode coloring
+              let ringColor = hasSelectedCorpPoco ? '#9d7bd8' : 'var(--poco-marker)';
+              let showRing = selectedCorp ? hasSelectedCorpPoco : hasPoco;
+              if (diffMode) {
+                const sysDiff = diffData && diffData[sys.id];
+                if (sysDiff) {
+                  const hasAdded   = sysDiff.added.length > 0;
+                  const hasRemoved = sysDiff.removed.length > 0;
+                  const hasChanged = sysDiff.changed.length > 0;
+                  showRing = true;
+                  if (hasAdded && !hasRemoved && !hasChanged) {
+                    ringColor = 'var(--diff-added)';
+                  } else if (hasRemoved && !hasAdded && !hasChanged) {
+                    ringColor = 'var(--diff-removed)';
+                  } else {
+                    ringColor = 'var(--diff-changed)';
+                  }
+                } else {
+                  showRing = hasPoco;
+                  ringColor = 'var(--poco-marker)';
+                }
+              }
               
               return (
                 <g
@@ -393,12 +449,53 @@ function RegionMap({ region, systems, connections, pocoData, selectedSystem, onS
           <span className="stat-value">{regionData.constellations.length}</span>
           <span className="stat-label">Constellations</span>
         </div>
-        <div className="info-stat">
-          <span className="stat-value">
-            {regionData.systems.filter(s => pocoData[s.id]).length}
-          </span>
-          <span className="stat-label">With POCOs</span>
-        </div>
+        {diffMode ? (
+          <>
+            <div className="info-stat">
+              <span className="stat-value" style={{color:'var(--diff-added)'}}>
+                {regionData.systems.filter(s => diffData && diffData[s.id]?.added.length).length}
+              </span>
+              <span className="stat-label">New</span>
+            </div>
+            <div className="info-stat">
+              <span className="stat-value" style={{color:'var(--diff-removed)'}}>
+                {regionData.systems.filter(s => diffData && diffData[s.id]?.removed.length).length}
+              </span>
+              <span className="stat-label">Lost</span>
+            </div>
+            <div className="info-stat">
+              <span className="stat-value" style={{color:'var(--diff-changed)'}}>
+                {regionData.systems.filter(s => diffData && diffData[s.id]?.changed.length).length}
+              </span>
+              <span className="stat-label">Changed</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="info-stat">
+              <span className="stat-value">
+                {regionData.systems.filter(s => pocoData[s.id]).length}
+              </span>
+              <span className="stat-label">With POCOs</span>
+            </div>
+            {scanRecency.oldest && (
+              <div className="info-stat info-stat--scan">
+                <span className="stat-value stat-value--stale" title={scanRecency.oldest.name}>
+                  {scanRecency.oldest.name.length > 10 ? scanRecency.oldest.name.slice(0, 9) + '…' : scanRecency.oldest.name}
+                </span>
+                <span className="stat-label">Oldest Scan · {scanRecency.oldest.label}</span>
+              </div>
+            )}
+            {scanRecency.newest && scanRecency.newest.name !== scanRecency.oldest?.name && (
+              <div className="info-stat info-stat--scan">
+                <span className="stat-value stat-value--fresh" title={scanRecency.newest.name}>
+                  {scanRecency.newest.name.length > 10 ? scanRecency.newest.name.slice(0, 9) + '…' : scanRecency.newest.name}
+                </span>
+                <span className="stat-label">Newest Scan · {scanRecency.newest.label}</span>
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       {/* Corporation filter sidebar */}

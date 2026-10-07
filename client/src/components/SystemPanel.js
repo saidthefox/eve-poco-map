@@ -1,12 +1,128 @@
 import React from 'react';
 import './SystemPanel.css';
 
-function SystemPanel({ system, pocoData, onClose }) {
+function SystemPanel({ system, pocoData, diffData, diffMode, onClose }) {
   const secColor = system.security_status >= 0.5 
     ? 'var(--high-sec)' 
     : system.security_status > 0 
       ? 'var(--low-sec)' 
       : 'var(--null-sec)';
+
+  // Build a unified diff planet list when in diff mode
+  function renderDiffPocos() {
+    if (!diffData) {
+      // System has no changes — show normal current data with a note
+      return (
+        <>
+          <div className="diff-no-change">✓ No changes from snapshot</div>
+          {renderNormalPocos(pocoData)}
+        </>
+      );
+    }
+
+    const { added = [], removed = [], changed = [], unchanged = [] } = diffData;
+
+    return (
+      <div className="poco-data">
+        {changed.map((poco, idx) => (
+          <div key={`changed-${idx}`} className="poco-item poco-item--changed">
+            <div className="poco-planet">
+              {poco.planet_name || `Planet ${poco.planet}`}
+              <span className="diff-badge diff-badge--changed">changed</span>
+            </div>
+            <div className="poco-details">
+              <div className="poco-row diff-row--old">
+                <span className="poco-label">Was</span>
+                <span className="poco-value owner">{poco.old_owner}</span>
+              </div>
+              <div className="poco-row diff-row--new">
+                <span className="poco-label">Now</span>
+                <span className="poco-value owner">{poco.new_owner}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+        {added.map((poco, idx) => (
+          <div key={`added-${idx}`} className="poco-item poco-item--added">
+            <div className="poco-planet">
+              {poco.planet_name || `Planet ${poco.planet}`}
+              <span className="diff-badge diff-badge--added">new</span>
+            </div>
+            <div className="poco-details">
+              <div className="poco-row diff-row--new">
+                <span className="poco-label">Owner</span>
+                <span className="poco-value owner">{poco.owner}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+        {removed.map((poco, idx) => (
+          <div key={`removed-${idx}`} className="poco-item poco-item--removed">
+            <div className="poco-planet">
+              {poco.planet_name || `Planet ${poco.planet}`}
+              <span className="diff-badge diff-badge--removed">removed</span>
+            </div>
+            <div className="poco-details">
+              <div className="poco-row diff-row--old">
+                <span className="poco-label">Was</span>
+                <span className="poco-value owner">{poco.owner}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+        {unchanged.map((poco, idx) => (
+          <div key={`unchanged-${idx}`} className="poco-item poco-item--unchanged">
+            <div className="poco-planet">
+              {poco.planet_name || `Planet ${poco.planet}`}
+            </div>
+            <div className="poco-details">
+              <div className="poco-row">
+                <span className="poco-label">Owner</span>
+                <span className="poco-value owner">{poco.owner}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  function renderNormalPocos(data) {
+    if (!data) return (
+      <div className="no-poco">
+        <p>No POCO data available for this system.</p>
+        <p className="hint">Upload your POCO JSON data using the button in the header.</p>
+      </div>
+    );
+
+    if (!Array.isArray(data)) return null;
+
+    return (
+      <div className="poco-data">
+        {data.map((poco, idx) => (
+          <div key={idx} className="poco-item">
+            <div className="poco-planet">
+              {poco.planet_name || poco.planetName || `Planet ${poco.planet_id || poco.planetId || idx + 1}`}
+            </div>
+            <div className="poco-details">
+              {poco.owner && (
+                <div className="poco-row">
+                  <span className="poco-label">Owner</span>
+                  <span className="poco-value owner">{poco.owner}</span>
+                </div>
+              )}
+              {poco.tax_rate !== undefined && (
+                <div className="poco-row">
+                  <span className="poco-label">Tax Rate</span>
+                  <span className="poco-value">{(poco.tax_rate * 100).toFixed(1)}%</span>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="system-panel">
@@ -44,80 +160,8 @@ function SystemPanel({ system, pocoData, onClose }) {
         </div>
         
         <div className="poco-section">
-          <h3>POCO Data</h3>
-          
-          {pocoData ? (
-            <div className="poco-data">
-              {/* Handle different POCO data formats */}
-              {Array.isArray(pocoData) ? (
-                // If POCO data is an array of POCOs
-                pocoData.map((poco, idx) => (
-                  <div key={idx} className="poco-item">
-                    <div className="poco-planet">
-                      {poco.planet_name || poco.planetName || `Planet ${poco.planet_id || poco.planetId || idx + 1}`}
-                    </div>
-                    <div className="poco-details">
-                      {poco.owner && (
-                        <div className="poco-row">
-                          <span className="poco-label">Owner</span>
-                          <span className="poco-value owner">{poco.owner}</span>
-                        </div>
-                      )}
-                      {poco.owner_name && (
-                        <div className="poco-row">
-                          <span className="poco-label">Owner</span>
-                          <span className="poco-value owner">{poco.owner_name}</span>
-                        </div>
-                      )}
-                      {poco.tax_rate !== undefined && (
-                        <div className="poco-row">
-                          <span className="poco-label">Tax Rate</span>
-                          <span className="poco-value">{(poco.tax_rate * 100).toFixed(1)}%</span>
-                        </div>
-                      )}
-                      {poco.taxRate !== undefined && (
-                        <div className="poco-row">
-                          <span className="poco-label">Tax Rate</span>
-                          <span className="poco-value">{(poco.taxRate * 100).toFixed(1)}%</span>
-                        </div>
-                      )}
-                      {poco.alliance && (
-                        <div className="poco-row">
-                          <span className="poco-label">Alliance</span>
-                          <span className="poco-value">{poco.alliance}</span>
-                        </div>
-                      )}
-                      {poco.standing_required !== undefined && (
-                        <div className="poco-row">
-                          <span className="poco-label">Standing Req</span>
-                          <span className="poco-value">{poco.standing_required}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))
-              ) : typeof pocoData === 'object' ? (
-                // If POCO data is a single object or has custom format
-                <div className="poco-custom">
-                  {Object.entries(pocoData).map(([key, value]) => (
-                    <div key={key} className="poco-row">
-                      <span className="poco-label">{formatLabel(key)}</span>
-                      <span className="poco-value">
-                        {typeof value === 'object' ? JSON.stringify(value) : String(value)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="poco-raw">{String(pocoData)}</div>
-              )}
-            </div>
-          ) : (
-            <div className="no-poco">
-              <p>No POCO data available for this system.</p>
-              <p className="hint">Upload your POCO JSON data using the button in the header.</p>
-            </div>
-          )}
+          <h3>{diffMode ? 'POCO Changes (snapshot → now)' : 'POCO Data'}</h3>
+          {diffMode ? renderDiffPocos() : renderNormalPocos(pocoData)}
         </div>
         
         <div className="panel-footer">

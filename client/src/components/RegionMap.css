@@ -41,11 +41,10 @@
 /* System nodes */
 .system-node {
   cursor: pointer;
-  transition: transform 0.2s;
-}
-
-.system-node:hover {
-  transform: scale(1.1);
+  /* No CSS transform here — nodes use SVG translate() attribute;
+     applying a CSS transform on hover overrides the SVG translate
+     and causes nodes to jump to origin. Hover feedback is handled
+     in React (larger circle radius + glow-strong filter). */
 }
 
 .system-circle {
@@ -179,6 +178,15 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
+
+/* Scan recency variants */
+.info-stat--scan .stat-value {
+  font-size: 1.1rem;
+  font-family: 'Rajdhani', sans-serif;
+  cursor: default;
+}
+.stat-value--stale { color: #e07040; }
+.stat-value--fresh { color: #4aaa70; }
 
 /* Corporation Filter Sidebar */
 .corp-filter {

@@ -134,3 +134,12 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Live data, build output and secrets kept out of git (2026-10-07)
+server/data/corp_token.json
+server/data/corp_tokens.json
+server/data/poco_data_pre_*.json
+server/data/poco_data_snapshot_*.json
+server/data/structures_cache.json
+client/build/
+*.bak.*

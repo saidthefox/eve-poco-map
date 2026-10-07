@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor — eve.saidthefox.com</title>
+  <link rel="stylesheet" href="/monitor/monitor.css?v=14">
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-left">
+      <a href="/">&larr; Home</a>
+      <h1>Monitor</h1>
+    </div>
+    <div class="header-right">
+      <button id="export-btn" class="export-btn" title="Download journal CSV">Export</button>
+      <a href="/auth/logout">Log out</a>
+    </div>
+  </div>
+
+  <div id="war-status" class="status-bar" style="color:#555">
+    Checking war status...
+  </div>
+
+  <div class="page-content">
+
+    <!-- Ngai Tahu: 4 tiles in 2x2 grid -->
+    <div class="dashboard main-grid">
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-tabs" id="fuel-tabs" data-panel="fuel">
+            <button class="panel-tab active" data-corp="98671032">Ngai Tahu</button>
+            <button class="panel-tab" data-corp="98269900">Kiwis in Space</button>
+          </div>
+        </div>
+        <div id="ngai-fuel-content">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-tabs" id="wallet-tabs" data-panel="wallet">
+            <button class="panel-tab active" data-corp="98671032">Ngai Tahu</button>
+            <button class="panel-tab" data-corp="98269900">Kiwis in Space</button>
+          </div>
+        </div>
+        <div id="ngai-wallet-content">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-tabs" id="income-tabs" data-panel="income">
+            <button class="panel-tab active" data-corp="98671032">Ngai Tahu</button>
+            <button class="panel-tab" data-corp="98269900">Kiwis in Space</button>
+          </div>
+        </div>
+        <div id="ngai-income-controls" class="income-controls">
+          <button class="income-days-btn" data-days="7">7d</button>
+          <button class="income-days-btn active" data-days="30">30d</button>
+          <button class="income-days-btn" data-days="180">180d</button>
+          <button class="income-days-btn" data-days="365">365d</button>
+          <button class="income-days-btn" data-days="0">All</button>
+        </div>
+        <div id="ngai-income-content" class="panel-scroll">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-tabs" id="journal-tabs" data-panel="journal">
+            <button class="panel-tab active" data-corp="98671032">Ngai Tahu</button>
+            <button class="panel-tab" data-corp="98269900">Kiwis in Space</button>
+          </div>
+        </div>
+        <div id="ngai-journal-content">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Cherry. + QUARTER MACHINES -->
+    <div class="dashboard bottom-grid">
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Cherry.</span>
+        </div>
+        <div id="cherry-content">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">QUARTER MACHINES</span>
+        </div>
+        <div id="qm-content">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /.page-content -->
+
+  <script src="/monitor/monitor.js?v=14"></script>
+</body>
+</html>

@@ -198,8 +198,85 @@
 
 .no-poco .hint {
   font-size: 0.85rem;
-  color: var(--text-muted);
-  opacity: 0.7;
+}
+
+/* Diff view styles */
+.diff-no-change {
+  font-size: 0.85rem;
+  color: var(--diff-added);
+  margin-bottom: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  background: rgba(34, 197, 94, 0.08);
+  border-radius: 4px;
+  border-left: 3px solid var(--diff-added);
+}
+
+.poco-planet {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.diff-badge--added,
+.diff-badge--removed,
+.diff-badge--changed {
+  font-size: 0.65rem;
+  font-weight: 700;
+  font-family: 'Share Tech Mono', monospace;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+}
+
+.diff-badge--added {
+  background: rgba(34, 197, 94, 0.2);
+  color: var(--diff-added);
+  border: 1px solid var(--diff-added);
+}
+
+.diff-badge--removed {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--diff-removed);
+  border: 1px solid var(--diff-removed);
+}
+
+.diff-badge--changed {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--diff-changed);
+  border: 1px solid var(--diff-changed);
+}
+
+.poco-item--added {
+  border-left-color: var(--diff-added);
+  background: rgba(34, 197, 94, 0.06);
+}
+
+.poco-item--removed {
+  border-left-color: var(--diff-removed);
+  background: rgba(239, 68, 68, 0.06);
+  opacity: 0.8;
+}
+
+.poco-item--changed {
+  border-left-color: var(--diff-changed);
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.poco-item--unchanged {
+  border-left-color: var(--border-color);
+  opacity: 0.6;
+}
+
+.diff-row--old .poco-value {
+  color: var(--diff-removed);
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+.diff-row--new .poco-value {
+  color: var(--diff-added);
 }
 
 /* Panel Footer */
