@@ -852,6 +852,18 @@ async function backgroundRefresh() {
     }
   }
 
+  // Corp management data (every 15 min; assets hourly): orders, fills, contracts, jobs, wallets and the
+  // books of the corp's own market structures, for poco-intel / the Wendy Lu desk. Added 2026-11-02.
+  if (Date.now() - lastCorpDataRefresh > 14 * 60 * 1000) {
+    lastCorpDataRefresh = Date.now();
+    try {
+      const n = await refreshCorpDataCache();
+      console.log(`[bg] Refreshed corp data cache (${n} corps)`);
+    } catch (e) {
+      console.error('[bg] Error refreshing corp data cache:', e.message);
+    }
+  }
+
   precomputeSummaries();
   const elapsed = ((Date.now() - start) / 1000).toFixed(1);
   console.log(`[bg] Refresh complete in ${elapsed}s — ${Object.keys(summaryCache.income).length} summaries cached`);
@@ -889,6 +901,109 @@ async function refreshMiningCache() {
     saveCachedData(`mining_${corpId}.json`, { fetched_at: new Date().toISOString(), corp_id: corpId, extractions, observers });
   }
   return observersSeen;
+}
+
+let lastCorpDataRefresh = 0;
+let lastAssetsRefresh = 0;
+
+// Written whole to a temp file and renamed, so poco-intel never reads half a file.
+function saveCachedDataAtomic(filename, data) {
+  const filepath = path.join(DATA_DIR, filename);
+  fs.writeFileSync(`${filepath}.tmp`, JSON.stringify(data));
+  fs.renameSync(`${filepath}.tmp`, filepath);
+}
+
+// Every page of a paginated corp ESI route (ESI answers an error past the last page).
+async function esiGetAllPages(esiPath, corpId, maxPages = 50) {
+  const out = [];
+  for (let p = 1; p <= maxPages; p++) {
+    let page;
+    try { page = await corpToken.esiGet(esiPath, corpId, { page: p }); }
+    catch (e) { if (p === 1) throw e; break; }
+    if (!Array.isArray(page) || page.length === 0) break;
+    out.push(...page);
+  }
+  return out;
+}
+
+// ESI status of a failed call, so a login without a scope or role is told apart from ESI trouble.
+function esiStatus(e) {
+  return e && e.response ? e.response.status : null;
+}
+
+// Per corp, whatever its login's scopes and the character's roles allow (logins made before 2026-10-24 only
+// read wallets, structures and mining, so their sections come back null with the reason):
+//   orders_<corp>.json        open orders + 90-day order history
+//   transactions_<corp>.json  market fills in every wallet division, merged by transaction_id, kept 365 days
+//   contracts_<corp>.json     contracts (items for those still open), industry jobs, wallets + division names
+//   assets_<corp>.json        every corp asset (hourly)
+//   market_<structure>.json   the full order book of each of the corp's structures with a Market service online
+async function refreshCorpDataCache() {
+  const doAssets = Date.now() - lastAssetsRefresh > 55 * 60 * 1000;
+  if (doAssets) lastAssetsRefresh = Date.now();
+  const structures = (dataCache.loadStructures() || {}).data || [];
+  let corps = 0;
+  for (const corpId of corpToken.getAuthorizedCorps()) {
+    const fetched_at = new Date().toISOString();
+    const errors = {};
+    let lastStatus = null;
+    const get = async (key, fn) => {
+      lastStatus = null;
+      try { return await fn(); }
+      catch (e) { lastStatus = esiStatus(e); errors[key] = lastStatus ? `ESI ${lastStatus}` : e.message; return null; }
+    };
+
+    const open = await get('orders', () => esiGetAllPages(`/corporations/${corpId}/orders/`, corpId));
+    // A login from before 2026-10-24 has no market scope (nor the other new ones): skip it quietly.
+    if (open === null && (lastStatus === 401 || lastStatus === 403)) continue;
+    const history = await get('orders_history', () => esiGetAllPages(`/corporations/${corpId}/orders/history/`, corpId));
+    saveCachedDataAtomic(`orders_${corpId}.json`, { fetched_at, corp_id: corpId, open, history, errors });
+
+    const division = await get('divisions', () => corpToken.esiGet(`/corporations/${corpId}/divisions/`, corpId));
+    const wallets = await get('wallets', () => corpToken.esiGet(`/corporations/${corpId}/wallets/`, corpId));
+
+    // Fills: one page holds a division's last 30 days (up to 2,500); older fills live on only in this file.
+    const txFile = `transactions_${corpId}.json`;
+    const prior = loadCachedData(txFile) || { transactions: [] };
+    const byId = new Map(prior.transactions.map(t => [t.transaction_id, t]));
+    for (const w of wallets || [{ division: 1 }]) {
+      const rows = await get(`transactions_${w.division}`,
+        () => corpToken.esiGet(`/corporations/${corpId}/wallets/${w.division}/transactions/`, corpId));
+      for (const t of rows || []) byId.set(t.transaction_id, { ...t, wallet_division: w.division });
+    }
+    const keepSince = new Date(Date.now() - 365 * 86400000).toISOString();
+    const transactions = [...byId.values()].filter(t => t.date >= keepSince).sort((a, b) => (a.date < b.date ? 1 : -1));
+    saveCachedDataAtomic(txFile, { fetched_at, corp_id: corpId, transactions, errors });
+
+    const contracts = await get('contracts', () => esiGetAllPages(`/corporations/${corpId}/contracts/`, corpId, 10));
+    for (const c of contracts || []) {
+      if (c.status === 'outstanding' || c.status === 'in_progress') {
+        c.items = await get(`contract_items_${c.contract_id}`,
+          () => corpToken.esiGet(`/corporations/${corpId}/contracts/${c.contract_id}/items/`, corpId));
+      }
+    }
+    const jobs = await get('industry_jobs', () => corpToken.esiGet(`/corporations/${corpId}/industry/jobs/`, corpId, { include_completed: true }));
+    saveCachedDataAtomic(`contracts_${corpId}.json`, { fetched_at, corp_id: corpId, contracts, industry_jobs: jobs, wallets, divisions: division, errors });
+
+    if (doAssets) {
+      const assets = await get('assets', () => esiGetAllPages(`/corporations/${corpId}/assets/`, corpId, 100));
+      if (assets) saveCachedDataAtomic(`assets_${corpId}.json`, { fetched_at, corp_id: corpId, assets });
+    }
+
+    for (const s of structures) {
+      if (s.corporation_id !== corpId) continue;
+      if (!(s.services || []).some(v => v.name === 'Market' && v.state === 'online')) continue;
+      const book = await get(`market_${s.structure_id}`, () => esiGetAllPages(`/markets/structures/${s.structure_id}/`, corpId));
+      if (book) {
+        saveCachedDataAtomic(`market_${s.structure_id}.json`,
+          { fetched_at, structure_id: s.structure_id, name: s.name, corp_id: corpId, orders: book });
+      }
+    }
+
+    if (Object.keys(errors).length) console.error(`[bg] corp data for ${corpId}: ${JSON.stringify(errors)}`);
+    corps++;
+  }
+  return corps;
 }
 
 // Fetch + enrich structures for all authorized corps, then persist the cache.
