@@ -1000,10 +1000,51 @@ async function refreshCorpDataCache() {
       }
     }
 
+    if (MAIL_CORPS.includes(corpId)) await refreshMailCache(corpId, get, fetched_at, errors);
+
     if (Object.keys(errors).length) console.error(`[bg] corp data for ${corpId}: ${JSON.stringify(errors)}`);
     corps++;
   }
   return corps;
+}
+
+// EVE mail of the login's own character, read-only (reading through ESI does not mark a mail read). Only the
+// logins listed here: SamFox asked on 2026-11-02 for Wendy Lu's inbox (Ngai Tahu); the other corp logins are
+// other characters whose mail nobody asked to have read.
+const MAIL_CORPS = [98671032];
+
+// mail_<corp>.json: every mail of the last 180 days the character sent or received (ESI lists the newest 50 per
+// call, all labels), merged by mail_id; each body is fetched once. Labels and mailing-list names alongside.
+async function refreshMailCache(corpId, get, fetched_at, errors) {
+  const info = corpToken.getCorpInfo(corpId) || {};
+  const charId = info.character_id;
+  if (!charId) return;
+  const file = `mail_${corpId}.json`;
+  const heads = await get('mail', () => corpToken.esiGet(`/characters/${charId}/mail/`, corpId));
+  const prior = loadCachedData(file) || { mails: [] };
+  if (heads === null) {
+    saveCachedDataAtomic(file, { ...prior, fetched_at, character_id: charId, character_name: info.character_name,
+                                 errors: { mail: errors.mail } });
+    return;
+  }
+  const byId = new Map((prior.mails || []).map(m => [m.mail_id, m]));
+  let bodies = 0;
+  for (const h of heads) {
+    const old = byId.get(h.mail_id);
+    const m = { ...(old || {}), ...h };
+    if (m.body === undefined && bodies < 50) {
+      const full = await get(`mail_${h.mail_id}`, () => corpToken.esiGet(`/characters/${charId}/mail/${h.mail_id}/`, corpId));
+      if (full) { m.body = full.body || ''; bodies++; }
+    }
+    byId.set(h.mail_id, m);
+  }
+  const labels = await get('mail_labels', () => corpToken.esiGet(`/characters/${charId}/mail/labels/`, corpId));
+  const lists = await get('mail_lists', () => corpToken.esiGet(`/characters/${charId}/mail/lists/`, corpId));
+  const keepSince = new Date(Date.now() - 180 * 86400000).toISOString();
+  const mails = [...byId.values()].filter(m => m.timestamp >= keepSince).sort((a, b) => (a.timestamp < b.timestamp ? 1 : -1));
+  const mailErrors = Object.fromEntries(Object.entries(errors).filter(([k]) => k.startsWith('mail')));
+  saveCachedDataAtomic(file, { fetched_at, character_id: charId, character_name: info.character_name, mails,
+                               labels, lists, errors: mailErrors });
 }
 
 // Fetch + enrich structures for all authorized corps, then persist the cache.
