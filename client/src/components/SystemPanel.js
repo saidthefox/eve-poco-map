@@ -2,7 +2,7 @@ import React from 'react';
 import './SystemPanel.css';
 
 function SystemPanel({ system, pocoData, diffData, diffMode, onClose }) {
-  const secColor = system.security_status >= 0.5 
+  const secColor = system.security_status >= 0.45 
     ? 'var(--high-sec)' 
     : system.security_status > 0 
       ? 'var(--low-sec)' 

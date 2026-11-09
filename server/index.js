@@ -349,12 +349,14 @@ async function fetchWithRetry(url, retries = 3, delay = 1000) {
   }
 }
 
-// Empire regions (regions with high-sec space)
+// Regions on the map: every region with high-sec space, plus Curse (NPC null), where QUARTER MACHINES
+// has held offices since November 2026.
 const EMPIRE_REGION_IDS = [
   10000001, 10000002, 10000016, 10000020, 10000028, 10000030,
   10000032, 10000033, 10000036, 10000037, 10000038, 10000042,
   10000043, 10000044, 10000048, 10000049, 10000052, 10000054,
   10000064, 10000065, 10000067, 10000068, 10000069,
+  10000012, // Curse (NPC null)
 ];
 
 // ============================================================

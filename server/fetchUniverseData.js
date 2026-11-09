@@ -14,7 +14,8 @@ const path = require('path');
 const DATA_DIR = path.join(__dirname, 'data');
 const ESI_BASE = 'https://esi.evetech.net/latest';
 
-// Empire regions - regions with high-sec systems
+// Regions on the map: every region with high-sec systems, plus Curse (NPC null), where QUARTER
+// MACHINES has held offices since November 2026.
 const EMPIRE_REGION_IDS = [
   10000001, // Derelik
   10000002, // The Forge
@@ -39,6 +40,7 @@ const EMPIRE_REGION_IDS = [
   10000067, // Genesis
   10000068, // Verge Vendor
   10000069, // Black Rise
+  10000012, // Curse (NPC null)
 ];
 
 if (!fs.existsSync(DATA_DIR)) {
@@ -124,7 +126,8 @@ async function fetchUniverseData() {
           processedSystems++;
           
           const secStatus = system.security_status;
-          const secClass = secStatus >= 0.5 ? 'high' : secStatus > 0 ? 'low' : 'null';
+          // EVE treats 0.45-0.5 as high sec (it displays as 0.5).
+          const secClass = secStatus >= 0.45 ? 'high' : secStatus > 0 ? 'low' : 'null';
           
           systems[systemId] = {
             id: systemId,

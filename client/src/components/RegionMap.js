@@ -180,13 +180,13 @@ function RegionMap({ region, systems, connections, pocoData, diffData, diffMode,
 
   // Get security status color
   const getSecColor = useCallback((secStatus) => {
-    if (secStatus >= 0.5) return 'var(--high-sec)';
+    if (secStatus >= 0.45) return 'var(--high-sec)';
     if (secStatus > 0) return 'var(--low-sec)';
     return 'var(--null-sec)';
   }, []);
 
   const getSecGlow = useCallback((secStatus) => {
-    if (secStatus >= 0.5) return 'var(--high-sec-glow)';
+    if (secStatus >= 0.45) return 'var(--high-sec-glow)';
     if (secStatus > 0) return 'var(--low-sec-glow)';
     return 'var(--null-sec-glow)';
   }, []);
