@@ -1095,6 +1095,11 @@ async function refreshStructuresCache() {
           fuel_expires: s.fuel_expires || null,
           services: s.services || [],
           reinforce_hour: s.reinforce_hour,
+          // Reinforcement / anchoring timers straight from ESI: when the current state began and ends
+          // (e.g. armor_reinforce ends = the moment it comes out). Dropped before 2026-11-22.
+          state_timer_start: s.state_timer_start || null,
+          state_timer_end: s.state_timer_end || null,
+          unanchors_at: s.unanchors_at || null,
           fuel: fuelCalc,
         };
       }));

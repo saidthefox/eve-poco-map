@@ -428,11 +428,49 @@ function saveFuelSeen(data) {
 }
 
 // ----------------------------------------------------------------
+// Upwell timers from the structure list (added 2026-11-22). ESI's corp structure list carries the
+// exact end of the current state (state_timer_end), so every watched corp's reinforced structure
+// gets a board entry without waiting on notifications, which fail often and only ever made POCO
+// timers. eve-tools refreshes the list every 5 minutes.
+// ----------------------------------------------------------------
+const STATE_TIMER_TYPE = { shield_reinforce: 'shield', armor_reinforce: 'armor', hull_reinforce: 'hull' };
+
+function syncStructureTimers() {
+  let added = 0;
+  const now = Date.now();
+  for (const s of getCachedStructures()) {
+    const type = STATE_TIMER_TYPE[s.state];
+    if (!type || !s.state_timer_end) continue;
+    const end = new Date(s.state_timer_end);
+    if (isNaN(end) || end.getTime() < now) continue;
+    const key = `state:${s.structure_id}:${s.state_timer_end}`;
+    if (hasTimerForNotif(key)) continue;
+    const expires = end.toISOString();
+    const structure = s.name || `Structure ${s.structure_id}`;
+    const system = s.system_name || String(s.system_id);
+    // Someone may already have typed this exact timer in by hand.
+    if (loadTimers().some(t => t.structure === structure && t.system === system && t.expires === expires)) continue;
+    const corpName = s.corp_name || CORP_NAMES[s.corporation_id] || `Corp ${s.corporation_id}`;
+    addTimer({
+      structure, system, type, expires,
+      notes: `${corpName}'s own ${s.type_name || 'structure'} (${s.state.replace('_', ' ')}); exact EVE timer`,
+      addedBy: 'BotBot (auto)',
+      notif_id: key,
+    });
+    console.log(`[poller] Auto-added ${type} timer: ${structure} in ${system} — ${expires}`);
+    added++;
+  }
+  return added;
+}
+
+// ----------------------------------------------------------------
 // Timer threshold pings — 1hr and 15min warnings
 // ----------------------------------------------------------------
 async function pollTimers(client) {
   const channel = await getAlertChannel(client);
   if (!channel) return;
+
+  try { syncStructureTimers(); } catch (e) { console.error('[poller] structure timer sync error:', e.message); }
 
   const timers = loadTimers();
   const pinged = loadTimerPinged();
