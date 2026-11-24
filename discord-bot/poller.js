@@ -464,6 +464,38 @@ function syncStructureTimers() {
 }
 
 // ----------------------------------------------------------------
+// Timers read off the screen by the Fox HUD (added 2026-11-24). When a pilot running the HUD selects
+// a reinforced customs office, the HUD reads "Reinforced until <time>" from the Selected Item window
+// and poco-intel lists it at /api/hud/timers. Those go on the board with nobody typing them in.
+// A timer someone already entered for the same structure (within 3 minutes) is left alone.
+// ----------------------------------------------------------------
+const HUD_TIMERS_URL = process.env.HUD_TIMERS_URL || 'http://192.168.1.197:8094/api/hud/timers';
+
+async function syncHudTimers() {
+  const res = await fetch(HUD_TIMERS_URL, { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new Error(`poco-intel answered ${res.status}`);
+  let added = 0;
+  const now = Date.now();
+  for (const t of await res.json()) {
+    const end = new Date(t.ends);
+    if (!t.structure || !t.system || isNaN(end) || end.getTime() < now) continue;
+    const key = `hud:${t.structure}:${t.ends}`;
+    if (hasTimerForNotif(key)) continue;
+    if (loadTimers().some(x => x.structure === t.structure && x.system === t.system
+        && Math.abs(new Date(x.expires).getTime() - end.getTime()) <= 3 * 60 * 1000)) continue;
+    addTimer({
+      structure: t.structure, system: t.system, type: t.type || 'poco', expires: end.toISOString(),
+      notes: `Read off the screen by ${t.seen_by || 'the HUD'}; exact EVE timer`,
+      addedBy: 'Fox HUD (auto)',
+      notif_id: key,
+    });
+    console.log(`[poller] Auto-added HUD timer: ${t.structure} in ${t.system} — ${end.toISOString()}`);
+    added++;
+  }
+  return added;
+}
+
+// ----------------------------------------------------------------
 // Timer threshold pings — 1hr and 15min warnings
 // ----------------------------------------------------------------
 async function pollTimers(client) {
@@ -471,6 +503,9 @@ async function pollTimers(client) {
   if (!channel) return;
 
   try { syncStructureTimers(); } catch (e) { console.error('[poller] structure timer sync error:', e.message); }
+  try {
+    if (await syncHudTimers()) await updateBoard(client).catch(() => {});
+  } catch (e) { console.error('[poller] HUD timer sync error:', e.message); }
 
   const timers = loadTimers();
   const pinged = loadTimerPinged();
