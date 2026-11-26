@@ -480,12 +480,21 @@ async function syncHudTimers() {
     const end = new Date(t.ends);
     if (!t.structure || !t.system || isNaN(end) || end.getTime() < now) continue;
     const key = `hud:${t.structure}:${t.ends}`;
+    // A read the HUD has since dropped (the structure was looked at again and the time differs).
+    for (const old of t.replaces || []) {
+      const gone = loadTimers().find(x => x.notif_id === `hud:${t.structure}:${old}`);
+      if (gone && removeTimer(gone.id)) {
+        console.log(`[poller] Removed HUD timer the HUD dropped: ${t.structure} — ${old}`);
+        added++;
+      }
+    }
     if (hasTimerForNotif(key)) continue;
     if (loadTimers().some(x => x.structure === t.structure && x.system === t.system
         && Math.abs(new Date(x.expires).getTime() - end.getTime()) <= 3 * 60 * 1000)) continue;
     addTimer({
       structure: t.structure, system: t.system, type: t.type || 'poco', expires: end.toISOString(),
-      notes: `Read off the screen by ${t.seen_by || 'the HUD'}; exact EVE timer`,
+      notes: `Read off the screen by ${t.seen_by || 'the HUD'}; exact EVE timer`
+        + (t.unsettled ? ' (two reads disagree: select it in space again to settle)' : ''),
       addedBy: 'Fox HUD (auto)',
       notif_id: key,
     });

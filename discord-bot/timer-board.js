@@ -21,8 +21,19 @@ function saveTimers(timers) {
   fs.writeFileSync(TIMERS_FILE, JSON.stringify(timers, null, 2));
 }
 
+const norm = v => String(v || '').trim().replace(/\s+/g, ' ').toLowerCase();
+
 function addTimer({ structure, system, type, expires, notes, addedBy, notif_id }) {
   const timers = loadTimers();
+  // The same timer may arrive twice: read off the screen by the HUD, from a notification, and pasted
+  // by a pilot. One structure, one time (within 3 minutes): keep the first, say nothing.
+  const end = new Date(expires).getTime();
+  const same = timers.find(t => norm(t.structure) === norm(structure) && norm(t.system) === norm(system)
+    && Math.abs(new Date(t.expires).getTime() - end) <= 3 * 60 * 1000);
+  if (same) {
+    if (notif_id && !same.notif_id) { same.notif_id = String(notif_id); saveTimers(timers); }
+    return same.id;
+  }
   const id = timers.length > 0 ? Math.max(...timers.map(t => t.id)) + 1 : 1;
   timers.push({
     id, structure, system, type, expires,
